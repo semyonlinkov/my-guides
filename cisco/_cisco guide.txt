@@ -1,0 +1,1252 @@
+#lesson 1 - Первая сеть с использованием маршрутизатора
+Базовые команды:
+  ? - показывает доступные команды
+  enable - привилегированный режим
+  configure terminal (conf t) - режим конфигурации
+  exit - выход из режима на уровень выше
+  
+  R1#show run - показать текущую конфигурацию
+  R1(config)#do show run - команда do позволяет вызывать команды из разных режимов
+
+  R1#wr - сохранить текущую конфигурацию
+  R1#erase startup-config - удаляет текущую конфигурацию
+
+  R1#reload - перезагружает роутер
+
+  R1(config)#hostname R1 - изменение имени роутера
+  
+
+  ctrl + shift + 6
+  Router(config)#no ip domain-lookup - включает игнорирование неправильно введенных команд
+  
+-Настройка интерфейса
+  Router(config-if)#no shutdown - включить интерфейс
+  Router(config)#interface fastEthernet 0/0 - переход в режим настройки интерфейса
+  Router(config-if)#ip address 192.168.100.1 255.255.255.0 - задаес IP адрес для интерфейса
+
+#lesson 2 - Коммутатор
+#lesson 3 - Подключение через консоль и установка пароля
+  Router(config)#username Admin password 123 - создание учетки Admin с паролем 123
+  Router(config)#service password-encryption - зашифровывает пароль чтобы его нельзя было посмотреть из конфигурации
+  Router(config-line)#login local - настройка для того, чтобы роутер понимал откуда ему брать информацию о юзере и пароле (в данном случае из внутренней памяти)
+  Router(config-line)#exec-timeout 240 - автовыход из консоли через 240 минут
+  Router(config-line)#logging synchronous - отключает системные уведомления во время работы с консолью
+  
+-Настройка разных уровней доступа
+  Router(config)#enable secret 123456 - устанавливает пароль для режима конфигурации
+
+#lesson 4 - Telnet
+  Router(config)#line vty 0 15 - настройка всех портов? подключения по telnet
+  Router(config-line)#login local - настройка для того, чтобы роутер понимал откуда ему брать информацию о юзере и пароле (в данном случае из внутренней памяти)
+  Router(config-line)#transport input telnet - задаем протокол по которому будем подключаться к роутеру (telnet)
+  Router(config-line)#logging synchronous - отключает системные уведомления во время работы с консолью
+  Router(config-line)#exec-timeout 240 - автовыход из консоли через 240 минут
+  Router(config-line)#do wr - сохраняем конфиг
+
+  C:\>telnet 192.168.100.1 - Подключение к cisco по telnet через командную строку на хосте
+
+!!!!!! КОРОЧЕ Я ЕГО В КОНЦЕ ПОСМОТРЮ !!!!!!
+#lesson 5 - SSH
+  R1(config)#ip domain name AdminR1 - устанавливаем имя домена
+  R1(config)#username Admin password 123
+  R1(config)#service password-encryption
+  R1(config)#enable secret 123456
+  R1(config)#ip ssh version 2 - задаем версию протокола SSH которой будем пользоваться
+  R1(config)#crypto key generate rsa - генерируем зачем-то ключ
+    How many bits in the modulus [512]: 512 
+  R1(config)#aaa new-model - активируем режим aaa
+  R1(config)#line vty 0 15
+  R1(config-line)#transport input ssh - задаем протокол по которому будем подключаться к роутеру (ssh)
+  R1(config-line)#logging synchronous
+
+  C:\>ssh -l Admin 192.168.100.1 - заходим на роутер через ssh из хоста
+
+  R1(config)#aaa authentication login Admin local
+  
+!!!!!! НЕ досмотрел !!!!!!
+#lesson 6
+
+#lesson 7 - Настройки статического маршрута
+  R1(config)#interface fastEthernet 0/1 - переходим в настройку интерфейса
+  R1(config-if)#no shutdown - включаем интерфейс
+  R1(config-if)#ip address 192.168.10.1 255.255.255.0 - задаем ip адрес интерфейсу
+  R1(config-if)#do wr - сохраняем настройки
+
+  R0(config)#interface fastEthernet 0/1
+  R0(config-if)#no shutdown
+  
+  R1(config)#ip route 192.168.50.0 255.255.255.0 192.168.10.2 - устанавливаем статический маршрут
+  
+  R1#show ip route - команда выводит таблицу маршрутизации
+#####################################################################################
+  Codes: C - connected, S - static, I - IGRP, R - RIP, M - mobile, B - BGP
+         D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+         N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+         E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+         i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+         * - candidate default, U - per-user static route, o - ODR
+         P - periodic downloaded static route
+
+  Gateway of last resort is not set
+
+  C    192.168.10.0/24 is directly connected, FastEthernet0/1
+  S    192.168.50.0/24 [1/0] via 192.168.10.2
+  C    192.168.100.0/24 is directly connected, FastEthernet0/0
+#####################################################################################
+
+  R0(config)#ip route 192.168.100.0 255.255.255.0 192.168.10.1 - устанавливаем статический маршрут на другом маршрутизаторе
+  
+#lesson 8 - Настройка статического маршрута через промежуточные маршрутизаторы
+
+  //Настройка интерфейса на R1 роутере
+  R1(config)#interface fastEthernet 0/1
+  R1(config-if)#ip address 192.168.11.1 255.255.255.0
+  R1(config-if)#no sh
+
+  R1(config)#ip route 192.168.50.0 255.255.255.0 192.168.11.2
+
+  //Настройка второго роутера
+  Router(config)#ip route 192.168.50.0 255.255.255.0 192.168.12.2
+  Router(config)#ip route 192.168.100.0 255.255.255.0 192.168.11.1
+  
+  //Настройка 3го роутера
+  Router(config)#ip route 192.168.50.0 255.255.255.0 192.168.13.2
+  Router(config)#ip route 192.168.100.0 255.255.255.0 192.168.12.1
+  
+  //Настройка 4го роутера
+  R0(config)#ip route 192.168.100.0 255.255.255.0 192.168.13.1
+
+#lesson 9 - Настройка приоритетов у статических маршрутов
+  //Настройка дополнительных интерфейсов
+  R1(config)#ip route 192.168.50.0 255.255.255.0 192.168.14.2 2 - чем меньше последняя цифра, тем меньше приоритет
+  R1(config)#ip route 192.168.50.0 255.255.255.0 192.168.11.2 10
+
+  R0(config)#ip route 192.168.100.0 255.255.255.0 192.168.14.1 2
+  R0(config)#ip route 192.168.100.0 255.255.255.0 192.168.13.1 10
+  
+  //Таблица маршрутизации
+  R0(config)#do sh ip route
+  Codes: C - connected, S - static, I - IGRP, R - RIP, M - mobile, B - BGP
+         D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+         N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+         E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+         i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+         * - candidate default, U - per-user static route, o - ODR
+         P - periodic downloaded static route
+
+  Gateway of last resort is not set
+
+  C    192.168.13.0/24 is directly connected, FastEthernet0/0
+  C    192.168.14.0/24 is directly connected, Ethernet0/1/0
+  C    192.168.50.0/24 is directly connected, FastEthernet0/1
+  S    192.168.100.0/24 [1/0] via 192.168.13.1
+                        [1/0] via 192.168.14.1
+
+#lesson 11 - Настройка интерфейса по умолчанию
+  // Установка статического маршрута по умолчанию на переферийных маршрутизаторах
+  R2(config)#ip route 0.0.0.0 0.0.0.0 192.168.11.2
+  R3(config)#ip route 0.0.0.0 0.0.0.0 192.168.13.1
+  R5(config)#ip route 0.0.0.0 0.0.0.0 192.168.12.1
+  R4(config)#ip route 0.0.0.0 0.0.0.0 192.168.14.1
+
+  // Настройка центрального маршрутизатора
+  R1(config)#ip route 192.168.60.0 255.255.255.0 192.168.13.2
+  R1(config)#ip route 192.168.70.0 255.255.255.0 192.168.14.2
+  R1(config)#ip route 192.168.50.0 255.255.255.0 192.168.12.2
+  R1(config)#ip route 192.168.10.0 255.255.255.0 192.168.11.1
+
+#lesson 12 - Протокол RIP
+  R0(config)#router rip - входим в режим настройки протокола rip
+  R0(config-router)#version 2 - устанавливаем 2ю версию для бесклассовой переадресации
+  R0(config-router)#no auto-summary - отключаем функцию автосуммирования масок
+
+  // Устанавливаем сети которые подключены к данному маршрутизатору
+  R0(config-router)#network 192.168.100.0
+  R0(config-router)#network 192.168.150.0
+  R0(config-router)#network 192.168.150.16
+
+  R2(config-router)#network 192.168.150.0
+  R2(config-router)#network 192.168.150.4
+  
+  R3(config-router)#network 192.168.150.4
+  R3(config-router)#network 192.168.150.8
+
+  R1(config-router)#network 192.168.50.0
+  R1(config-router)#network 192.168.150.8
+  R1(config-router)#network 192.168.150.12
+
+  R4(config-router)#network 192.168.150.12
+  R4(config-router)#network 192.168.150.16
+
+#lesson 12a - Протокол RIP не пускаем трафик в клиентские сети. Passive interface.
+  R0(config)#router rip
+  R0(config-router)#passive-interface fastEthernet 0/0 - пакеты с настройками от cisco проходить через этот интерфейс не будут
+  
+  R1(config)#router rip
+  R1(config-router)#passive-interface fastEthernet 0/1
+  
+#lesson 14 - Протокол OSPF
+  R1(config)#router ospf 1 - заходим в режим настройки протокола ospf и устанавлеваем ему id 1
+  
+  //Задаем сети с которыми будет общаться маршрутизатор, потом указываем обратную маску, и номер области в которую входят маршрутизаторы
+  R1(config-router)#network 192.168.100.0 0.0.0.7 area 0
+  R1(config-router)#network 192.168.100.72 0.0.0.3 area 0
+  R1(config-router)#network 192.168.100.84 0.0.0.3 area 0
+
+  //Задаем id роутеру состоящим из 4х цифр, где каждая цифра из id которое мы указали в R1(config)#router ospf 1
+  R1(config-router)#router-id 1.1.1.1
+
+  R1(config-router)#passive-interface fastEthernet 0/0 - задаем пассивный интерфес
+
+  //Настройка 2го роутера
+  R2(config)#router ospf 2
+  R2(config-router)#router-id 2.2.2.2
+  R2(config-router)#network 192.168.100.72 0.0.0.3 area 0
+  R2(config-router)#network 192.168.100.76 0.0.0.3 area 0
+  
+  //Настройка 3го роутера
+  R3(config)#router ospf 3
+  R3(config-router)#router-id 3.3.3.3
+  R3(config-router)#network 192.168.100.8 0.0.0.7 area 0
+  R3(config-router)#network 192.168.100.76 0.0.0.3 area 0
+  R3(config-router)#network 192.168.100.80 0.0.0.3 area 0
+
+  R3(config-router)#passive-interface fastEthernet 0/0
+
+  //Настройка 4го роутера
+  R4(config)#router ospf 4
+  R4(config-router)#router-id 4.4.4.4
+  R4(config-router)#network 192.168.100.80 0.0.0.3 area 0
+  R4(config-router)#network 192.168.100.84 0.0.0.3 area 0
+  
+  !!!!!!!!!!!!!!!!!!! Короче эта хуета не работала. Прописал строчку ниже и все заработало, пиздец
+  R3(config-router)#network 192.168.100.0 0.0.0.255 area 0
+
+  R1(config)#do show ip ospf interface fastEthernet 0/1 - показывает метрику osfp протокола для интерфейса строчка Cost обозначает какой интерфейс будет приоритетней (чем меньше, тем приоритетней)
+
+#lesson 15 - Протокол OSPF настройка метрики каналов между маршрутизаторами
+  R1(config)#do show ip ospf interface fastEthernet 0/1 - показывает метрику osfp протокола для интерфейса. Строчка Cost обозначает какой интерфейс будет приоритетней (чем меньше, тем приоритетней)  
+  
+  R1(config)#interface fastEthernet 0/1
+  R1(config-if)#ip ospf cost 20 - задаем приоритет интерфейсу
+  
+  //Настройки 2го маршрутизатора
+  R2(config)#int fa 0/1
+  R2(config-if)#ip ospf cost 20
+  R2(config-if)#int fa 0/0
+  R2(config-if)#ip ospf cost 20
+  
+  R3(config)#int fa 0/1
+  R3(config-if)#ip ospf cost 20
+
+#lesson 16 - Маршрутизация между разными зонами (area)
+  //Настройки osfp для маршрутизатора 6
+  R6(config)#router ospf 6
+  R6(config-router)#router-id 6.6.6.6
+
+  //Задаем сети с которыми будет общаться маршрутизатор, потом указываем обратную маску, и номер области в которую входят маршрутизаторы
+  R6(config-router)#network 192.168.100.16 0.0.0.7 area 1
+  R6(config-router)#network 192.168.100.88 0.0.0.3 area 1
+  R6(config-router)#network 192.168.100.96 0.0.0.3 area 1
+
+  R6(config-router)#passive-interface ethernet 0/0/0
+
+  //Настройки osfp для маршрутизатора
+  R5(config)#router ospf 5
+  R5(config-router)#router-id 5.5.5.5
+  
+  R5(config-router)#network 192.168.100.24 0.0.0.7 area 1
+  R5(config-router)#network 192.168.100.92 0.0.0.3 area 1
+  R5(config-router)#network 192.168.100.96 0.0.0.3 area 1
+  
+  R5(config-router)#passive-interface ethernet 0/0/0
+
+  //Настройка ospf для маршрутизатора соединяющий несколько областей (area)
+  R4(config)#router ospf 4
+  R4(config-router)#network 192.168.100.88 0.0.0.3 area 1
+  R4(config-router)#network 192.168.100.92 0.0.0.3 area 1
+
+  //Термины маршрутизаторов в сети ospf
+  1. Внутренний маршрутизатор (internal router) - маршрутизатор все интерфейсы которого принадлежат одной зоне (area). Пример (R6, R5)
+  2. Пограничный маршрутизатор (area border router) - роутер один из интерфейсов которого принадлежит другой зоне. Пример (R4)
+  3. Магистральный маршрутизатор () - хотя бы один из интерфейсов принадлежит магистрали (одной зоне). Пример (R1, R2, R3, R4)
+  4. Пограничные маршрутизаторы автономных систем - объединяет системы с разными протоколами маршрутизации
+
+#lesson 17 - Объединяем области, не подключеные физически к Area 0
+  //Настройки виртуального канала на R1
+  R1(config)#router ospf 1
+
+  //Создаем виртуальный канал где указываем номер зоны через который будет проходить виртуальный канал (1), и указываем id маршрутизатора до которого будет идти виртуальный канал (2.2.2.2)
+  R1(config-router)#area 1 virtual-link 2.2.2.2
+
+  //Настройки виртуального канала на R2
+  R2(config)#router ospf 2
+  R2(config-router)#area 1 virtual-link 1.1.1.1
+
+#lesson 18 - Протокол OSPF. Последовательное использование виртуальных каналов
+  //Переносим сеть из area 2 в area 3
+  R3(config)#router ospf 3
+  R3(config-router)#no network 192.168.104.0 0.0.0.255 area 2
+  R3(config-router)#network 192.168.104.0 0.0.0.255 area 3
+
+  //Настраиваем osfp протокол
+  R5(config)#router ospf 5
+  R5(config-router)#router-id 5.5.5.5
+  R5(config-router)#network 192.168.104.0 0.0.0.255 area 3
+  R5(config-router)#network 192.168.105.0 0.0.0.255 area 3
+
+  //Настройка виртуального канала через зону area 2
+  R2(config)#router ospf 2
+  R2(config-router)#area 2 virtual-link 3.3.3.3
+
+  //Настройка виртуального канала от R3 до R2
+  R3(config)#router ospf 3
+  R3(config-router)#area 2 virtual-link 2.2.2.2
+
+#lesson 19 - Протокол OSPF. Объединяем магистрали (Area 0) при помощи virtual-link
+  R1(config-router)#area 3 virtual-link 2.2.2.2
+
+  R2(config-router)#area 3 virtual-link 1.1.1.1
+
+#lesson 20 - Протокол OSPF. Простая аутентификация пакетов на основе пароля
+  R1(config)#interface fastEthernet 0/1
+  R1(config-if)#ip ospf authentication-key 123 - устанавливет пароль для интерфейсов в зоне
+
+  R1(config)#service password-encryption - зашифровываем пароль
+
+  R1(config-router)#area 0 authentication - активируем аутентификацию в area 0
+
+  //Настройка роутера R2
+  R2(config)#int fa 0/1
+  R2(config-if)#ip ospf authentication-key 123
+  R2(config)#int fa 0/0
+  R2(config-if)#ip ospf authentication-key 456
+  R2(config)#service password-encryption
+
+  R2(config)#router ospf 2
+  R2(config-router)#area 0 authentication
+
+  //Настройка роутера R3
+  R3(config)#int fa 0/0
+  R3(config-if)#ip ospf authentication-key 456
+  R3(config)#service password-encryption 
+  R3(config)#router ospf 3
+  R3(config-router)#area 0 authentication 
+
+#lesson 21 - Протокол OSPF Аутентификация пакетов с использованием алгоритма md5
+  //Устанавливаем описание для портов роутера R1
+  R1(config)#int fa 0/0
+  R1(config-if)#description InputInterR1 - указываем описание интерфейса
+  R1(config)#int fa 0/1
+  R1(config-if)#description OutputInterR1
+
+  R1(config)#router ospf 1
+  R1(config)#router-id 1.1.1.1
+  R1(config-router)#network 10.1.101.0 0.0.0.3 area 0
+  R1(config-router)#network 192.168.101.0 0.0.0.255 area 0
+
+  R1(config-router)#passive-interface fastEthernet 0/0 - устанавливаем passive-interface
+
+  R1(config)#int fa 0/1
+  R1(config-if)#ip ospf message-digest-key 1 md5 123Ab - настройка зашифрованного канала где 1ая цифра - id ключа, md5 - алгоритм шифрования и 123Ab - ключ шифрования
+
+  R1(config)#router ospf 1
+  R1(config-router)#area 0 authentication message-digest - указываем зону ospf в которой ключ (123Ab) будт действовать
+
+  //Устанавливаем описание для портов роутера R2
+  R2(config)#int fa 0/1
+  R2(config-if)#description OutputInterR2R1
+  R2(config-if)#int fa 0/0
+  R2(config-if)#description OutputInterR2R3
+
+  R2(config)#router ospf 2
+  R2(config)#router-id 2.2.2.2
+  R2(config-router)#network 10.1.101.0 0.0.0.3 area 0
+  R2(config-router)#network 10.1.103.0 0.0.0.3 area 0
+
+  //* -Настройка md 5 на fa 0/1
+  R2(config)#int fa 0/1
+  R2(config-if)#ip ospf message-digest-key 1 md5 123Ab
+  R2(config)#router ospf 2
+  R2(config-router)#area 0 authentication message-digest
+
+  //* -Настройка md 5 на fa 0/0
+  R2(config)#int fa 0/0
+  R2(config-if)#ip ospf message-digest-key 2 md5 321aB
+  R2(config)#router ospf 2
+  R2(config-router)#area 0 authentication message-digest
+
+  //Устанавливаем описание для портов роутера R3
+  R3(config)#int fa 0/1
+  R3(config-if)#description InputInterR3
+  R3(config-if)#int fa 0/0
+  R3(config-if)#description OutputInterR3
+
+  R3(config)#router ospf 3
+  R3(config)#router-id 3.3.3.3
+  R3(config-router)#network 192.168.103.0 0.0.0.255 area 0
+  R3(config-router)#network 10.1.103.0 0.0.0.3 area 0
+
+  R3(config)#int fa 0/0
+  R3(config-if)#ip ospf message-digest-key 2 md5 321aB
+
+  R3(config)#router ospf 3
+  R3(config-router)#area 0 authentication message-digest 
+
+  //*Режим отладки ospf
+  R3#debug ip ospf events - включение режима
+  R3#no debug ip ospf events - отключение
+
+//#lesson 22 - Основы конфигурации VLAN. Основы маршрутизации VLAN.
+  SW0(config)#vlan 101 - создаем vlan с номером 101
+  SW0(config-vlan)#name Department101 - даем название vlan'у
+
+  SW0(config)#vlan 102 - создаем vlan с номером 101
+  SW0(config-vlan)#name Department102 - даем название vlan'у
+
+  //Создаем vlan для объединения сетей
+  SW0(config)#vlan 100
+  SW0(config-vlan)#name VlanTrunk
+
+  //* Устанавливаем режим работы для порта и к какому vlan'у он будет относиться
+  SW0(config)#int fa 0/1
+  SW0(config-if)#description Dep101
+  SW0(config-if)#switchport mode access - режим работы (access) для конечного устройства (пк, сервер, камера)
+  SW0(config-if)#switchport access vlan 101 - указываем к какому vlan'у будет относиться данный порт
+
+  SW0(config)#int fa 0/2
+  SW0(config-if)#description Dep102
+  SW0(config-if)#switchport mode access
+  SW0(config-if)#switchport access vlan 102
+
+  SW0(config)#int fa 0/24
+  SW0(config-if)#switchport mode trunk - режим trunk (через который прохдят все vlan'ы, например для шлюза по умолчанию)
+  SW0(config-if)#switchport trunk native vlan 100 - указываем какой vlan будет trunk'овым
+
+  SW0(config-if)#do sh vlan brief - показывает краткую таблицу vlan'ов
+
+  //Создание и настройка подыинтерфейса fa 0/0.101
+  R1(config-if)#int fa 0/0.101
+  R1(config-subif)#no shutdown
+  R1(config-subif)#encapsulation dot1Q 101 - добавляем (инкапсулируем протоколом dot1Q) подынтерфейс к vlan'у 101
+  R1(config-subif)#ip address 192.168.101.1 255.255.255.0 - указываем ip адресс сабинтерфейсу
+
+  //Создание и настройка подыинтерфейса fa 0/0.102
+  R1(config-subif)#int fa 0/0.102
+  R1(config-subif)#no shutdown
+  R1(config-subif)#encapsulation dot1Q 102
+  R1(config-subif)#ip address 192.168.102.1 255.255.255.0
+
+  //Запуск протокола ospf на R2
+  R2(config)#router ospf 2
+  R2(config-router)#router-id 2.2.2.2
+  R2(config-router)#passive-interface fastEthernet 0/0
+
+  R2(config-router)#network 10.1.101.0 0.0.0.3 area 0
+  R2(config-router)#network 192.168.20.0 0.0.0.255 area 0
+
+  //Запуск протокола ospf на R1
+  R1(config)#router ospf 1
+  R1(config-router)#router-id 1.1.1.1
+  R1(config-router)#passive-interface fastEthernet 0/0.101 - устаналиваем пассивный интерфейс для сабинтуерфейсов
+  R1(config-router)#passive-interface fastEthernet 0/0.102
+  R1(config-router)#network 10.1.101.0 0.0.0.3 area 0
+  R1(config-router)#network 192.168.101.0 0.0.0.255 area 0
+  R1(config-router)#network 192.168.102.0 0.0.0.255 area 0
+  
+#lesson 23 - Масштабируем VLAN на нескольких коммутаторах при помощи протокола VTP
+  //Настройка vtp протокола для корневого сервера
+  SW0(config)#vtp mode server - устанавливаем режим vtp
+  SW0(config)#vtp domain SW0 - задаем имя vtp сереверу
+  SW0(config)#vtp password 123 - задаем пароль
+  
+  //Создаем vlan'ы которые будут использоваться в сети
+  SW0(config)#vlan 100
+  SW0(config-vlan)#name TrunkVLAN
+  SW0(config-vlan)#ex
+  SW0(config)#vlan 101
+  SW0(config-vlan)#name Dep101
+  SW0(config-vlan)#ex
+  SW0(config)#vlan 102
+  SW0(config-vlan)#name Dep102
+  SW0(config-vlan)#ex
+  SW0(config)#vlan 103
+  SW0(config-vlan)#name Dep103
+  SW0(config-vlan)#ex
+  SW0(config)#vlan 104
+  SW0(config-vlan)#name Dep104
+
+  //Настройка всех портов на серверном SW0 как trunk
+  SW0(config)#interface range fastEthernet 0/22 - 24 - режим настройки портов от 0/22 до 0/24
+  SW0(config-if-range)#switchport mode trunk
+  SW0(config-if-range)#switchport trunk native vlan 100
+
+  //Настройка vtp на дочернем свиче SW1.1
+  SW1.1(config)#vtp mode client - указываем режим работы
+  SW1.1(config)#vtp domain SW0 - указываем с каким серверным свичом будет работать данный свич
+  SW1.1(config)#vtp password 123 - указываем пароль
+  SW1.1(config)#do sh vlan brief - показзываем таблицу в которой будут показаны vlan'ы которые мы настраивали на серверном свиче
+  //Настройка портов под vlan'ы
+  SW1.1(config)#int range fastEthernet 0/22 - 24
+  SW1.1(config-if-range)#switchport mode trunk
+  SW1.1(config-if-range)#switchport trunk native vlan 100
+
+  //Настройка vtp на дочернем свиче SW1.2
+  SW1.2(config)#vtp mode client
+  SW1.1(config)#vtp domain SW0 - указываем с каким серверным свичом будет работать данный свич
+  SW1.1(config)#vtp password 123 - указываем пароль
+  SW1.1(config)#do sh vlan brief - показзываем таблицу в которой будут показаны vlan'ы которые мы настраивали на серверном свиче
+  //Настройка портов под vlan'ы
+  SW1.1(config)#int range fastEthernet 0/22 - 24
+  SW1.1(config-if-range)#switchport mode trunk
+  SW1.1(config-if-range)#switchport trunk native vlan 100
+  
+  SW2.1(config)#vtp mode client
+  SW2.1(config)#vtp domain SW0
+  SW2.1(config)#vtp password 123
+  SW2.1(config)#interface fastEthernet 0/24
+  SW2.1(config-if)#switchport mode trunk
+  SW2.1(config-if)#switchport trunk native vlan 100
+  SW2.1(config)#int fa 0/1
+  SW2.1(config-if)#switchport mode access - порты для хостов будут в режиме access
+  SW2.1(config-if)#switchport access vlan 101 - устанавливаем vlan для хоста
+  SW2.1(config)#interface fa 0/2
+  SW2.1(config-if)#switchport mode access
+  SW2.1(config-if)#switchport access vlan 102
+
+  SW2.2(config)#vtp mode client
+  SW2.2(config)#vtp domain SW0
+  SW2.2(config)#vtp password 123
+  SW2.2(config)#interface fastEthernet 0/24
+  SW2.2(config-if)#switchport mode trunk
+  SW2.2(config-if)#switchport trunk native vlan 100
+  SW2.2(config)#int fa 0/1
+  SW2.2(config-if)#switchport mode access - порты для хостов будут в режиме access
+  SW2.2(config-if)#switchport access vlan 103 - устанавливаем vlan для хоста
+  SW2.2(config)#interface fa 0/2
+  SW2.2(config-if)#switchport mode access
+  SW2.2(config-if)#switchport access vlan 104
+
+  SW2.3(config)#vtp mode client
+  SW2.3(config)#vtp domain SW0
+  SW2.3(config)#vtp password 123
+  SW2.3(config)#interface fastEthernet 0/24
+  SW2.3(config-if)#switchport mode trunk
+  SW2.3(config-if)#switchport trunk native vlan 100
+  SW2.3(config)#int fa 0/1
+  SW2.3(config-if)#switchport mode access - порты для хостов будут в режиме access
+  SW2.3(config-if)#switchport access vlan 101 - устанавливаем vlan для хоста
+  SW2.3(config)#interface fa 0/2
+  SW2.3(config-if)#switchport mode access
+  SW2.3(config-if)#switchport access vlan 103
+
+  SW2.4(config)#vtp mode client
+  SW2.4(config)#vtp domain SW0
+  SW2.4(config)#vtp password 123
+  SW2.4(config)#interface fastEthernet 0/24
+  SW2.4(config-if)#switchport mode trunk
+  SW2.4(config-if)#switchport trunk native vlan 100
+  SW2.4(config)#int fa 0/1
+  SW2.4(config-if)#switchport mode access - порты для хостов будут в режиме access
+  SW2.4(config-if)#switchport access vlan 102 - устанавливаем vlan для хоста
+  SW2.4(config)#interface fa 0/2
+  SW2.4(config-if)#switchport mode access
+  SW2.4(config-if)#switchport access vlan 104
+
+  //Настройка R2
+  R2(config)#int fa 0/0
+  R2(config-if)#int fa 0/0.101
+  R2(config-subif)#encapsulation dot1Q 101 - указываем в каком vlan будет находиться подъинтерфейс
+  R2(config-subif)#ip address 192.168.101.1 255.255.255.0 - устанавливаем ip адресс для подъинтерфейса
+
+  R2(config-if)#int fa 0/0.102
+  R2(config-subif)#encapsulation dot1Q 102 - указываем в каком vlan будет находиться подъинтерфейс
+  R2(config-subif)#ip address 192.168.102.1 255.255.255.0 - устанавливаем ip адресс для подъинтерфейса
+
+  R2(config-if)#int fa 0/0.103
+  R2(config-subif)#encapsulation dot1Q 103 - указываем в каком vlan будет находиться подъинтерфейс
+  R2(config-subif)#ip address 192.168.103.1 255.255.255.0 - устанавливаем ip адресс для подъинтерфейса
+
+  R2(config-if)#int fa 0/0.104
+  R2(config-subif)#encapsulation dot1Q 104 - указываем в каком vlan будет находиться подъинтерфейс
+  R2(config-subif)#ip address 192.168.104.1 255.255.255.0 - устанавливаем ip адресс для подъинтерфейса
+
+  //Настройка ospf между R1 и R2
+  Enter configuration commands, one per line.  End with CNTL/Z.
+  R2(config)#router ospf 2
+  R2(config-router)#router-id 2.2.2.2
+  R2(config-router)#passive-interface fa 0/0.101
+  R2(config-router)#passive-interface fa 0/0.102
+  R2(config-router)#passive-interface fa 0/0.103
+  R2(config-router)#passive-interface fa 0/0.104
+  R2(config-router)#network 192.168.101.0 0.0.0.255 area 0
+  R2(config-router)#network 192.168.102.0 0.0.0.255 area 0
+  R2(config-router)#network 192.168.103.0 0.0.0.255 area 0
+  R2(config-router)#network 192.168.104.0 0.0.0.255 area 0
+  R2(config-router)#network 10.1.101.0 0.0.0.3 area 0
+
+  R1(config)#router ospf 1
+  R1(config-router)#router-id 1.1.1.1
+  R1(config-router)#network 10.1.101.0 0.0.0.3 area 0
+  R1(config-router)#network 192.168.200.0 0.0.0.255 area 0
+  R1(config-router)#passive-interface fa 0/0
+  
+//#lesson 24 - Агрегирование портов (каналов) коммутаторов. Основы.
+  //Настройка роутера
+  R0(config)#int fa 0/0.101
+  R0(config-subif)#encapsulation dot1Q 101
+  R0(config-subif)#ip address 192.168.101.1 255.255.255.0
+
+  R0(config)#int fa 0/0.102
+  R0(config-subif)#encapsulation dot1Q 102
+  R0(config-subif)#ip address 192.168.102.1 255.255.255.0
+
+  R0(config)#int fa 0/0.110
+  R0(config-subif)#encapsulation dot1Q 110
+  R0(config-subif)#ip address 192.168.110.1 255.255.255.0
+
+  //Настройка серверного vtp свича
+  SW2(config)#vtp mode server
+  SW2(config)#vtp domain SW2
+  SW2(config)#vtp password 123
+  SW2(config)#vlan 100
+  SW2(config-vlan)#vlan 101
+  SW2(config-vlan)#vlan 102
+  SW2(config-vlan)#vlan 110
+
+  SW2(config-vlan)#int fa 0/1
+  SW2(config-if)#switchport mode trunk
+  SW2(config-if)#switchport trunk native vlan 100
+
+  SW2(config-vlan)#int fa 0/11
+  SW2(config-if)#switchport mode trunk
+  SW2(config-if)#switchport trunk native vlan 100
+
+  SW2(config-vlan)#int fa 0/21
+  SW2(config-if)#switchport mode trunk
+  SW2(config-if)#switchport trunk native vlan 100
+
+  SW2(config-vlan)#int fa 0/24
+  SW2(config-if)#switchport mode trunk
+  SW2(config-if)#switchport trunk native vlan 100
+
+  //Настройка дочерних свичей
+  SW3(config)#vtp mode client
+  SW3(config)#vtp domain SW2
+  SW3(config)#vtp password 123
+
+  SW3(config)#int fa 0/24
+  SW3(config-if)#switchport mode trunk
+  SW3(config-if)#switchport trunk native vlan 100
+
+  SW3(config-if)#int fa 0/1
+  SW3(config-if)#switchport mode access
+  SW3(config-if)#switchport access vlan 101
+  
+  SW3(config-if)#int fa 0/2
+  SW3(config-if)#switchport mode access
+  SW3(config-if)#switchport access vlan 102
+
+  SW4(config)#vtp mode client
+  SW4(config)#vtp domain SW2
+  SW4(config)#vtp password 123
+
+  SW4(config)#int fa 0/24
+  SW4(config-if)#switchport mode trunk
+  SW4(config-if)#switchport trunk native vlan 100
+
+  SW4(config-if)#int fa 0/1
+  SW4(config-if)#switchport mode access
+  SW4(config-if)#switchport access vlan 101
+  
+  SW4(config-if)#int fa 0/2
+  SW4(config-if)#switchport mode access
+  SW4(config-if)#switchport access vlan 102
+
+  SW5(config)#vtp mode client
+  SW5(config)#vtp domain SW2
+  SW5(config)#vtp password 123
+
+  SW5(config)#int fa 0/24
+  SW5(config-if)#switchport mode trunk
+  SW5(config-if)#switchport trunk native vlan 100
+
+  SW5(config-if)#int range fa 0/1 - 2
+  SW5(config-if)#switchport mode access
+  SW5(config-if)#switchport access vlan 110
+
+  //Агрегирование с помощью протокола etherchannel
+  //-Отключаем порты которые будем агрегировать
+  SW2(config)#interface range fa 0/1 - 2
+  SW2(config-if-range)#shutdown
+  
+  SW2(config-if-range)#interface range fa 0/11 - 12
+  SW2(config-if-range)#shutdown
+
+  SW2(config-if-range)#interface range fa 0/21 - 23
+  SW2(config-if-range)#sh
+
+  //- На SW3 и SW4 отключаем fa 0/24, 0/23, а на SW5 0/22, 0/23, 0/24
+
+  //Агрегирование портов на SW3 и SW2
+  SW3(config)#interface range fa 0/23 - 24
+  SW3(config-if-range)#channel-group 1 mode on - создаем группу портов под названием 1 и включаем режим etherchannel
+
+  SW3(config)#interface Port-channel 1 - переходим в режим настройки "виртуального" порта
+  SW3(config-if)#switchport mode trunk
+  SW3(config-if)#switchport trunk native vlan 100
+  
+  SW2(config)#interface range fa 0/1 - 2
+  SW2(config-if-range)#channel-group 1 mode on
+  SW2(config-if-range)#ex
+  SW2(config)#interface Port-channel 1
+  SW2(config-if)#switchport mode trunk
+  SW2(config-if)#switchport trunk native vlan 100
+
+  SW3#show interfaces etherchannel - показывает настройки etherchannel
+  
+  //Агрегирование портов на SW4 и SW2
+  SW4(config)#int range fastEthernet 0/23 - 24
+  SW4(config-if-range)#channel-group 2 mode on
+  SW4(config-if-range)#ex
+  SW4(config)#int port-channel 2
+  SW4(config-if)#switchport mode trunk
+  SW4(config-if)#switchport trunk native vlan 100
+
+  SW2(config)#int ra fa 0/11 - 12
+  SW2(config-if-range)#channel-group 2 mode on
+  SW2(config-if-range)#ex
+  SW2(config)#int port-channel 2
+  SW2(config-if)#switchport mode trunk
+  SW2(config-if)#switchport trunk native vlan 100
+
+  //Агрегирование портов на SW5 и SW2
+  SW5(config)#int ra fa 0/22 - 24
+  SW5(config-if-range)#channel-group 3 mode on
+  SW5(config-if-range)#ex
+  SW5(config)#int port-channel 3
+  SW5(config-if)#switchport mode trunk
+  SW5(config-if)#switchport trunk native vlan 100
+
+  SW2(config)#int ra fa 0/21 - 23
+  SW2(config-if-range)#channel-group 3 mode on
+  SW2(config-if-range)#ex
+  SW2(config)#int port-channel 3
+  SW2(config-if)#switchport mode trunk
+  SW2(config-if)#switchport trunk native vlan 100
+
+#lesson 25 - Настройка протокола STP (Spanning Tree Protocol)
+  SW1#show spanning-tree  - показывает таблицу настроек протокола stp
+  SW3(config)#spanning-tree vlan 1 root primary - задаем свичу рут для stp (чтобы протокол stp считал рутовым)
+  SW3(config)#spanning-tree vlan 1 priority 0 - задаем приоритет для рутового свича
+
+  SW0(config)#spanning-tree vlan 1 priority 4096 - приоритет для дочернего свича
+  SW2(config)#spanning-tree vlan 1 priority 8192
+  SW1(config)#spanning-tree vlan 1 priority 12288
+
+#lesson 26 - STP (Spanning Tree Protocol) для нескольких VLAN, Rapid PVST
+  //Настройка интерфесов на роутере
+  R0(config-if)#int fa 0/0.101
+  R0(config-subif)#encapsulation dot1Q 101
+  R0(config-subif)#ip address 192.168.101.1 255.255.255.0 
+  
+  R0(config-if)#int fa 0/0.102
+  R0(config-subif)#encapsulation dot1Q 102
+  R0(config-subif)#ip address 192.168.102.1 255.255.255.0
+  
+  R0(config-if)#int fa 0/0.103
+  R0(config-subif)#encapsulation dot1Q 103
+  R0(config-subif)#ip address 192.168.103.1 255.255.255.0
+
+  //Настройка рутового свича
+  SW1(config)#vlan 100
+  SW1(config-vlan)#ex
+  SW1(config)#vlan 101
+  SW1(config-vlan)#ex
+  SW1(config)#vlan 102
+  SW1(config-vlan)#ex
+  SW1(config)#vlan 103
+  SW1(config-vlan)#ex
+  SW1(config)#int range fastEthernet 0/21 - 24
+  SW1(config-if-range)#switchport mode trunk
+  SW1(config-if-range)#switchport trunk native vlan 100
+  SW1(config)#vtp mode server
+  SW1(config)#vtp domain SW1
+  SW1(config)#vtp password 123
+  
+  //Настройка дочерних свичей
+  SW0(config)#vtp mode client
+  SW0(config)#vtp domain SW1
+  SW0(config)#vtp password 123
+
+  SW0(config)#int fa 0/24
+  SW0(config-if)#switchport mode trunk
+  SW0(config-if)#switchport trunk native vlan 100
+
+  SW0(config-if)#int fa 0/1
+  SW0(config-if)#switchport mode access
+  SW0(config-if)#switchport access vlan 101
+
+  SW0(config-if)#int fa 0/2
+  SW0(config-if)#switchport mode access
+  SW0(config-if)#switchport access vlan 102
+
+  SW2(config)#vtp mode client
+  SW2(config)#vtp domain SW1
+  SW2(config)#vtp password 123
+
+  SW2(config)#int fa 0/24
+  SW2(config-if)#switchport mode trunk
+  SW2(config-if)#switchport trunk native vlan 100
+
+  SW2(config-if)#int fa 0/1
+  SW2(config-if)#switchport mode access
+  SW2(config-if)#switchport access vlan 101
+
+  SW2(config-if)#int fa 0/2
+  SW2(config-if)#switchport mode access
+  SW2(config-if)#switchport access vlan 103
+
+  SW4(config)#vtp mode client
+  SW4(config)#vtp domain SW1
+  SW4(config)#vtp password 123
+
+  SW3(config)#int fa 0/24
+  SW3(config-if)#switchport mode trunk
+  SW3(config-if)#switchport trunk native vlan 100
+
+  SW3(config-if)#int fa 0/1
+  SW3(config-if)#switchport mode access
+  SW3(config-if)#switchport access vlan 102
+
+  SW3(config-if)#int fa 0/2
+  SW3(config-if)#switchport mode access
+  SW3(config-if)#switchport access vlan 103
+
+  //Настройка trunk портов между дочерними свичами
+  SW0(config)#int fa 0/10
+  SW0(config-if)#switchport mode trunk
+  SW0(config-if)#switchport trunk native vlan 100
+
+  SW2(config)#int r fa 0/10 - 11
+  SW2(config-if-range)#switchport mode trunk
+  SW2(config-if-range)#switchport trunk native vlan 100
+
+  SW3(config)#int fa 0/11
+  SW3(config-if)#switchport mode trunk	
+  SW3(config-if)#switchport trunk native vlan 100
+
+  //Устаовка роли root для vlan'ов
+  SW1(config)#spanning-tree vlan 1 root primary
+  SW1(config)#spanning-tree vlan 100 root primary
+  SW1(config)#spanning-tree vlan 101 root primary
+  SW1(config)#spanning-tree vlan 102 root primary
+  SW1(config)#spanning-tree vlan 103 root primary
+
+  //Установка приоритетов для vlan'ов
+  SW1(config)#spanning-tree vlan 1 priority 0
+  SW1(config)#spanning-tree vlan 100 priority 0
+  SW1(config)#spanning-tree vlan 101 priority 0
+  SW1(config)#spanning-tree vlan 102 priority 0
+  SW1(config)#spanning-tree vlan 103 priority 0
+
+  SW0(config)#spanning-tree vlan 1 priority 4096
+  SW0(config)#spanning-tree vlan 100 priority 4096
+  SW0(config)#spanning-tree vlan 101 priority 4096
+  SW0(config)#spanning-tree vlan 102 priority 4096
+  SW0(config)#spanning-tree vlan 103 priority 4096
+
+  SW2(config)#spanning-tree vlan 1 priority 4096
+  SW2(config)#spanning-tree vlan 100 priority 4096
+  SW2(config)#spanning-tree vlan 101 priority 4096
+  SW2(config)#spanning-tree vlan 102 priority 4096
+  SW2(config)#spanning-tree vlan 103 priority 4096
+
+  SW3(config)#spanning-tree vlan 1 priority 4096
+  SW3(config)#spanning-tree vlan 100 priority 4096
+  SW3(config)#spanning-tree vlan 101 priority 4096
+  SW3(config)#spanning-tree vlan 102 priority 4096
+  SW3(config)#spanning-tree vlan 103 priority 4096
+
+  //Включение режима быстрой сходимости на коммутаторах (чтоб порты быстрее находились)
+  SW1(config)#spanning-tree mode rapid-pvst
+  SW0(config)#spanning-tree mode rapid-pvst
+  SW2(config)#spanning-tree mode rapid-pvst
+  SW3(config)#spanning-tree mode rapid-pvst
+
+#lesson 27 - Фильтрация MAC адресов на коммутаторе (MAC Filtering)
+  //Фильтрация mac адресов через port-security
+  SW1(config)#interface fa 0/1
+  SW1(config-if)#switchport mode access - переводим порт в режим access
+  SW1(config-if)#switchport port-security - включаем port-security
+  SW1(config-if)#switchport port-security maximum 1 - указываем кол-во mac адресов которые может запомнить порт
+  SW1(config-if)#switchport port-security mac-address sticky - запоминает mac адрес первого подключенного уст-ва
+
+  SW1#show port-security interface fastEthernet 0/1 - показывает настройки port-security интерфейса
+
+  //Интерфейс автоматически отключается при подключении устройства с другим mac адресом
+  //Для перезагрузки порта, нужно включить и выключить порт
+  SW1(config)#int fa 0/1
+  SW1(config-if)#shutdown
+  SW1(config-if)#no shutdown 
+
+  //Фильтрация mac адресов через port-security для нескольких портов 
+  SW1(config)#int range fa0/2 - 3
+  SW1(config-if-range)#switchport mode access
+  SW1(config-if-range)#switchport port-security
+  SW1(config-if-range)#switchport port-security maximum 1
+  SW1(config-if-range)#switchport port-security mac-address sticky
+
+  //Отключение неиспользованных портов (НАХУЯ Я ЭТО ЗАПИСЫВАЛ!?)
+  SW1(config)#int range fastEthernet 0/4 - 23
+  SW1(config-if-range)#shutdown
+  
+  //Ручное указание МАС адресов которым разрешен доступ к коммутатору
+  SW2(config)#int fa 0/1
+  SW2(config-if)#switchport mode access
+  SW2(config-if)#switchport port-security
+  SW2(config-if)#switchport port-security maximum 1
+  SW2(config-if)#switchport port-security mac-address 00E0.F76D.E1CE - устанавливаем mac адрес устройства подключаемого к порту свича
+  
+  SW2#show port-security interface fastEthernet 0/1 - показывает настройки port-security 
+
+#lesson 28 - Фильтрация MAC адресов в крупных сетях, использование Violation restrict
+  //Режим shutdown. При такой настройке свич отключает порт при подключении уст-ва с mac адресом не добавленным в таблицу
+  SW0(config)#int fa 0/21
+  SW0(config-if)#switchport mode access
+  SW0(config-if)#switchport port-security
+  SW0(config-if)#switchport port-security maximum 4 - указываем колл-во mac адресов которые может заполнить этот порт
+  SW0(config-if)#switchport port-security mac-address 0001.63BC.D10E - установка 
+  SW0(config-if)#switchport port-security mac-address 0040.0B1B.1155
+  SW0(config-if)#switchport port-security mac-address 00E0.8FDC.0612
+  SW0#sh mac-ad int fa 0/21 - показывает таблицу с mac адресами
+
+  //Режим protect. Порт работает, пакеты не пропускаются
+  SW0(config)#int fa 0/22
+  SW0(config-if)#switchport mode access
+  SW0(config-if)#switchport port-security
+  SW0(config-if)#switchport port-security maximum 4
+  SW0(config-if)#switchport port-security mac-address 000A.F350.2908
+  SW0(config-if)#switchport port-security mac-address 0060.2FA0.B658
+  SW0(config-if)#switchport port-security mac-address 000D.BD97.BD61
+  SW0(config-if)#switchport port-security violation protect
+  
+  //Режим protect. Порт работает, пакеты не пропускаются и логируются
+  SW0(config)#int fa 0/23
+  SW0(config-if)#switchport mode access
+  SW0(config-if)#switchport port-security
+  SW0(config-if)#switchport port-security maximum 4
+  SW0(config-if)#switchport port-security mac-address 0001.42D9.5718
+  SW0(config-if)#switchport port-security mac-address 0090.0C74.6A3C
+  SW0(config-if)#switchport port-security mac-address 00D0.FFE7.29CD
+  SW0(config-if)#switchport port-security violation restrict
+
+#lesson 29 - DHCP
+#lesson 30 - DHCP в разных vlan'ах
+  //Настройка vlan'ов на свиче
+  SW0(config)#vlan 101
+  SW0(config-vlan)#ex
+  SW0(config)#vlan 102
+  SW0(config-vlan)#ex
+  SW0(config)#vlan 103
+  SW0(config-vlan)#ex
+  SW0(config)#vlan 100
+  SW0(config-vlan)#ex
+  SW0(config)#int fa 0/1
+  SW0(config-if)#switchport mode access
+  SW0(config-if)#switchport access vlan 101
+  SW0(config-if)#ex
+  SW0(config)#int fa 0/2
+  SW0(config-if)#switchport mode access
+  SW0(config-if)#switchport access vlan 102
+  SW0(config-if)#int fa 0/23
+  SW0(config-if)#switchport mode access
+  SW0(config-if)#switchport access vlan 103
+  SW0(config-if)#int fa 0/24
+  SW0(config-if)#switchport mode trunk
+  SW0(config-if)#switchport trunk native vlan 100
+
+  //Настройка vlan'ов и интерфейсов на роутере
+  R0(config)#int fa 0/0.101
+  R0(config-subif)#encapsulation dot1Q 101
+  R0(config-subif)#ip address 192.168.101.1 255.255.255.0
+  R0(config)#int fa 0/0.102
+  R0(config-subif)#encapsulation dot1Q 102
+  R0(config-subif)#ip address 192.168.102.1 255.255.255.0
+  R0(config)#int fa 0/0.103
+  R0(config-subif)#encapsulation dot1Q 103
+  R0(config-subif)#ip address 192.168.103.1 255.255.255.0
+
+  //С помощью команды helper-address указываем ip dhcp сервера
+  R0(config)#int fa 0/0.101
+  R0(config-subif)#ip helper-address 192.168.103.10
+  R0(config-subif)#int fa 0/0.102
+  R0(config-subif)#ip helper-address 192.168.103.10
+  R0(config-subif)#int fa 0/0.103
+  R0(config-subif)#ip helper-address 192.168.103.10
+
+#lesson 31 - IP адрес от DHCP сервера, находящегося в сети "другого" маршрутизатора
+  //Настройка саб интерфейсов на R0
+  R0(config)#int fa 0/0.101
+  R0(config-subif)#encapsulation dot1Q 101
+  R0(config-subif)#ip address 192.168.101.1 255.255.255.0 
+  R0(config-subif)#int fa 0/0.102
+  R0(config-subif)#encapsulation dot1Q 102
+  R0(config-subif)#ip address 192.168.102.1 255.255.255.0
+
+  //Создание vlan'ов на SW0
+  SW1(config)#vlan 100
+  SW1(config-vlan)#ex
+  SW1(config)#vlan 101
+  SW1(config-vlan)#ex
+  SW1(config)#vlan 102
+  SW1(config-vlan)#ex
+  SW1(config)#int fa 0/1
+  SW1(config-if)#switchport mode access
+  SW1(config-if)#switchport access vlan 101
+  SW1(config-if)#int fa 0/24
+  SW1(config-if)#switchport mode trunk
+  SW1(config-if)#switchport trunk native vlan 100
+
+  //Запуск протокола маршрутизации RIP
+  R1(config)#router rip
+  R1(config-router)#version 2
+  R1(config-router)#no auto-summary
+  R1(config-router)#network 192.168.50.0
+  R1(config-router)#network 192.168.201.0
+  R1(config-router)#passive-interface fa 0/0
+
+  R0(config)#router rip
+  R0(config-router)#version 2
+  R0(config-router)#no auto-summary
+  R0(config-router)#network 192.168.50.0
+  R0(config-router)#network 192.168.51.0
+  R0(config-router)#network 192.168.101.0
+  R0(config-router)#network 192.168.102.0
+  R0(config-router)#passive-interface fa 0/0.101
+  R0(config-router)#passive-interface fa 0/0.102
+
+  R2(config)#router rip
+  R2(config-router)#version 2
+  R2(config-router)#no auto-summary
+  R2(config-router)#network 192.168.11.0
+  R2(config-router)#network 192.168.51.0
+  R2(config-router)#passive-interface fa 0/0
+
+  //Настройка хелперов на ip dhcp сервера
+  R0(config)#interface fa 0/0.101
+  R0(config-subif)#ip helper-address 192.168.201.2
+  R0(config-subif)#interface fa 0/0.102
+  R0(config-subif)#ip helper-address 192.168.201.2
+
+#lesson 32 - Сеть с DHCP, DNS и Web серверами
+  //Настройка vlan'ов
+  SW0(config)#vlan 101
+  SW0(config-vlan)#ex
+  SW0(config)#vlan 102
+  SW0(config-vlan)#ex
+  SW0(config)#vlan 100
+  SW0(config-vlan)#int fa 0/1
+  SW0(config-if)#switchport mode access 
+  SW0(config-if)#switchport access vlan 101
+  SW0(config-vlan)#int fa 0/2
+  SW0(config-if)#switchport mode access 
+  SW0(config-if)#switchport access vlan 102
+  SW0(config-vlan)#int fa 0/24
+  SW0(config-if)#switchport mode trunk 
+  SW0(config-if)#switchport trunk native vlan 100
+
+  //Настройка протокола маршрутизации rip
+  R1(config)#router rip
+  R1(config-router)#version 2
+  R1(config-router)#no auto-summary
+  R1(config-router)#network 10.1.0.0
+  R1(config-router)#network 10.2.0.0
+  R1(config-router)#network 192.168.101.0
+  R1(config-router)#network 192.168.102.0
+  R1(config-router)#passive-interface fa 0/0.101
+  R1(config-router)#passive-interface fa 0/0.102
+
+  R2(config)#router rip
+  R2(config-router)#version 2
+  R2(config-router)#no auto-summary 
+  R2(config-router)#network 10.2.0.0
+  R2(config-router)#network 10.3.0.0
+  R2(config-router)#network 192.168.1.0
+  R2(config-router)#passive-interface fa 0/0
+
+  R3(config)#router rip
+  R3(config-router)#version 2
+  R3(config-router)#no auto-summary
+  R3(config-router)#network 10.3.0.0
+  R3(config-router)#network 10.4.0.0
+  R3(config-router)#network 192.168.201.0
+  R3(config-router)#passive-interface fa 0/0
+
+  R4(config)#router rip
+  R4(config-router)#version 2
+  R4(config-router)#no auto-summary
+  R4(config-router)#network 10.4.0.0
+  R4(config-router)#network 10.5.0.0
+  R4(config-router)#network 192.168.10.0
+  R4(config-router)#passive-interface fa 0/0
+
+  //Настройка хелпер адресов для DHCP сервера
+  R1(config)#int fa 0/0.101
+  R1(config-subif)#ip helper-address 192.168.10.2
+  R1(config-subif)#int fa 0/0.102
+  R1(config-subif)#ip helper-address 192.168.10.2
+
+#lesson 33 - Запуск DHCP сервера и службы DNS на маршрутизаторе
+  R0(config)#ip dhcp excluded-address 192.168.101.1 192.168.101.10 - указываем диапазон адресов которые не будут раздаваться DHCP сервером
+  R0(config)#ip dhcp excluded-address 192.168.102.1 - указываем единичный адрес который не будет раздаваться DHCP сервером
+  R0(config)#ip dhcp pool R1Vlan101 - запуск DHCP и указание названия пула
+  R0(dhcp-config)#network 192.168.101.0 255.255.255.0 - указываем сеть в которой будут раздаваться ip адреса хостам
+  R0(dhcp-config)#default-router 192.168.101.1 - указываем ip адрес шлюза по-умолчанию
+  R0(dhcp-config)#dns-server 192.168.201.2 - указываем dns который будет раздаваться хостам
+
+  R0(config)#ip dhcp pool R1Vlan102
+  R0(dhcp-config)#network 192.168.102.0 255.255.255.0
+  R0(dhcp-config)#default-router 192.168.102.1
+  R0(dhcp-config)#dns-server 192.168.201.2
+
+  //Установка DNS на R0
+  R0(config)#ip domain-lookup
+  R0(config)#ip name-server 192.168.201.2
+
+#lesson 34 - Стандартные списки доступа, Access Control List (ACL)
+  //Создание access листов чтобы хосты в vlan'ах не видели друг друга, а к серверам могли обращаться все хосты
+  R0(config)#ip access-list standard STVlan101 - создание стандартного (standard) access листа с именем STVlan101
+  R0(config-std-nacl)#deny 192.168.102.0 0.0.0.255 - запрещаем доступ в сеть 192.168.102.0
+  R0(config-std-nacl)#deny 192.168.103.0 0.0.0.255 - запрещаем доступ в сеть 192.168.103.0
+  R0(config-std-nacl)#deny 192.168.201.11 - запрещаем доступ к серверу shop.com
+  R0(config-std-nacl)#deny 192.168.201.11 - запрещаем доступ к серверу car.com
+  R0(config-std-nacl)#permit any - разрешаем доступы ко всем другим сетям
+
+  R0(config)#ip access-list standard STVlan102
+  R0(config-std-nacl)#deny 192.168.101.0 0.0.0.255
+  R0(config-std-nacl)#deny 192.168.103.0 0.0.0.255
+  R0(config-std-nacl)#
+  R0(config-std-nacl)#deny host 192.168.201.10
+  R0(config-std-nacl)#deny host 192.168.201.12
+  R0(config-std-nacl)#permit any
+
+  R0(config)#ip access-list standard STVlan103
+  R0(config-std-nacl)#deny 192.168.101.0 0.0.0.255
+  R0(config-std-nacl)#deny 192.168.102.0 0.0.0.255
+  R0(config-std-nacl)#deny host 192.168.201.10
+  R0(config-std-nacl)#deny host 192.168.201.11
+  R0(config-std-nacl)#permit any
+  
+  //Привязка access листов к интерфейсам
+  R0(config)#interface fastEthernet 0/0.101
+  R0(config-subif)#ip access-group STVlan101 out
+
+  R0(config)#interface fastEthernet 0/0.102
+  R0(config-subif)#ip access-group STVlan102 out
+
+  R0(config-subif)#interface fastEthernet 0/0.103
+  R0(config-subif)#ip access-group STVlan103 out
+
+  //Показать настройки access листов
+  R0(config)#do show access-list
+
+#lesson 35 - Создаем расширенные списки доступа, добавляем в них исключения
+  //Создаем стандартные access листы
+  R0(config)#ip access-list standard ST101
+  R0(config-std-nacl)#deny 192.168.102.0 0.0.0.255
+  R0(config-std-nacl)#deny 192.168.103.0 0.0.0.255
+  R0(config-std-nacl)#permit any
+
+  R0(config-std-nacl)#ip access-list standard ST102
+  R0(config-std-nacl)#deny 192.168.101.0 0.0.0.255
+  R0(config-std-nacl)#deny 192.168.103.0 0.0.0.255
+  R0(config-std-nacl)#permit any
+
+  R0(config-std-nacl)#ip access-list standard ST103
+  R0(config-std-nacl)#deny 192.168.101.0 0.0.0.255
+  R0(config-std-nacl)#deny 192.168.102.0 0.0.0.255
+  R0(config-std-nacl)#permit any
+
+  //Привязываем их к интерфейсам
+  R0(config)#int fa 0/0.101
+  R0(config-subif)#ip access-group ST101 out
+ 
+  R0(config-subif)#int fa 0/0.102
+  R0(config-subif)#ip access-group ST102 out
+
+  R0(config-subif)#int fa 0/0.103
+  R0(config-subif)#ip access-group ST103 out
+
+  //Создаем расширенные access листы
+  R1(config)#ip access-list extended EXServers01
+  R1(config-ext-nacl)#deny icmp any any - запрещаем протокол icmp ото всех ко всем
+  R1(config-ext-nacl)#permit tcp any any - разрешаем протокол tcp ото всех ко всем
+
+  //Привязываем их к интерфейсам
+  R1(config)#int fa 0/0
+  R1(config-if)#ip access-group EXServers01 out
+
+  //Добавляем PC которому будет разрешено отправлять icmp пакеты на сервера
+  R1(config)#ip access-list extended EXServers02
+  R1(config-ext-nacl)#permit icmp host 192.168.101.101 any
+  R1(config-ext-nacl)#deny icmp any any
+  R1(config-ext-nacl)#permit tcp any any
+
+  R1(config)#int fa 0/0
+  R1(config-if)#no ip access-group EXServers01 out - удаляем прошлый access list
+  R1(config-if)#ip access-group EXServers02 out - добавляем новый
+
+#lesson 36 - Создали список доступа для фильтрации трафика разных приложений
+  //Запуск протокола OSPF
+  R0(config)#router ospf 10
+  R0(config-router)#passive-interface fa 0/0
+  R0(config-router)#network 100.10.101.0 0.0.0.3 area 0
+  R0(config-router)#network 192.168.101.0 0.0.0.255 area 0
+
+  R1(config)#router ospf 1
+  R1(config-router)#passive-interface fa 0/0
+  R1(config-router)#network 10.1.101.0 0.0.0.255 area 0
+  R1(config-router)#network 100.10.101.0 0.0.0.3 area 0
+
+  //Настройка access list'ов на R1
+  R1(config)#ip access-list extended Servers - создаем access list
+  R1(config-ext-nacl)#permit ospf any any - разрешаем протокол ospf для входящего (source) и исходящего трафика
+  R1(config-ext-nacl)#permit icmp any host 10.1.101.2 - разрешаем протокол icmp (ping) для всего входящего (source) трафика и одного хоста для исходящего
+  R1(config-ext-nacl)#permit tcp any host 10.1.101.3 eq www - разрешаем протокол tcp для всего входящего трафика и одного хоста для исходящего (http)
+  R1(config-ext-nacl)#permit tcp any host 10.1.101.4 eq ftp - разрешаем протокол tcp для всего входящего трафика и одного хоста для исходящего (ftp)
+  R1(config-ext-nacl)#permit tcp any host 10.1.101.4 range 1024 1124 - указываем порты по которым хост будет давать доступ для ftp сервера 
+  R1(config-ext-nacl)#permit tcp any host 10.1.101.5 range ftp www - разрешаем протоколы http и ftp для хоста-сервера
+  R1(config-ext-nacl)#permit tcp any host 10.1.101.5 range 1024 1124 - разрешаем серверу взаимодействие по группе портов
+  R1(config-ext-nacl)#deny ip any any - отключаем взаимодействие по всем остальным протоколам
+  
+  //Привязываем access list к интерфейсу
+  R1(config-ext-nacl)#interface fastEthernet 0/1
+  R1(config-if)#ip access-group Servers in - привязываем access list и указываем какой трафик будем фильтровать (in)
+
+//37 - static NAT
+  R2(config)#ip nat inside source static 192.168.121.10 10.1.11.2
+  R2(config)#ip nat inside source static 192.168.121.11 10.1.11.3
+  R2(config)#int fa 0/0.121
+  R2(config-subif)#ip nat inside
+  R2(config-subif)#ex
+  R2(config)#int eth 0/1/0.11
+  R2(config-subif)#ip nat outside
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
