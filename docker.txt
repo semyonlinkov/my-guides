@@ -1,0 +1,45 @@
+//! Базовые команды
+docker version                                           - показывает версию докера
+
+docker ps                                                - показывает запущенные контейнеры
+docker ps -a                                             - показывает все контейнеры
+
+docker images                                            - показывает скачанные образы
+
+docker pull hello-world                                  - скачивает образ hello-world
+docker rmi hello-world:latest                            - удаляет образ
+docker run hello-world                                   - скачивает тестовый образ hello-world и запускает контейнер с ним
+docker run --rm hello-world:latest                       - контейнер отрабатывает и удаляется
+docker run --name test_container_name hello-world:latest - задать имя контейнеру
+
+docker rm test                                           - удаляет контейнер с именем test (можно удалить по хэшу)
+docker rm $(docker ps -aq)                               - удаляет все контейнеры (флаг -q возвращает хеши)
+docker container prune                                   - удаляет все неработающие контейнеры
+
+docker start <имя_или_id_контейнера>                     - запускает контейнер фоновым процессом
+
+docker run -i -t <имя_или_id_контейнера>                 - скачаивает и запускает дистр в терминале 
+docker start -i <имя_или_id_контейнера>                  - запускает контейнер в текущем терминале
+docker exec -it <имя_или_id_контейнера> bash             - войти в рабочий контейнер
+
+docker system df                                         - показывает сколько места занимают конейнеры
+
+===================
+
+/// Dockerfile //////////////
+FROM ubuntu
+
+# RUN apt-get update; \
+#     apt-get install -y curl
+
+RUN apt-get update
+RUN apt-get install -y curl
+/////////////////
+
+//! Создаем свой образ
+docker build . -t myubuntu:1.0.0                         - собираем образ где " . " - католог с Dockerfile, " -t " - флаг что будет указано название и тэг " myubuntu:1.0.0 "
+docker run -it --name test_ubuntu_cont myubuntu:1.0.0    - создаем и запускаем контейнер (test_ubuntu_cont) с образом (myubuntu:1.0.0)
+
+===================
+
+docker stats - 

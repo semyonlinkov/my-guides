@@ -1,0 +1,9 @@
+1. linux/windows (в процессе) 
+2. cisco/mikrotik 
+3. git 
+4. docker 
+5. sql 
+6. php 
+7. laravel 
+8. teacoder 
+

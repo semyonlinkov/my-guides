@@ -1,0 +1,59 @@
+I. База
+
+1 Подключение, обновление прошивки, установка пароля
+1.1 Качаем Winbox
+1.2 Во вкладке neighbors роутер должен сам найтись pic1
+1.3 [Логин: admin, пароль: пусто]. Подключиться можно как по ip (192.168.88.1), так и по MAC
+1.4 Будет предложено удалить дефолтную конфигурацию pic2 и изменить пароль, ничего не делаем, просто ОК жмем
+1.5 Загружаем на микротик прошивку через вкладку Files и перезагружаем [System -> reboot]
+1.6 Сброс настроек [System -> Reset Configuration]
+1.6.1 Галочка [Keep Users] - Сохранить все учетки
+1.6.1 Галочка [CAPS mode] - режим при котором микротик сам настроится
+1.6.1 Галочка [No Default Configuration] - удаляет все настройки по-умолчанию
+1.6.1 Галочка [Do not backup] - не делать бекап системы до сброса
+
+2 Bridge, Addresses
+2.1 создание bridge [Раздел Bridge -> "+" -> OK] pic3
+2.2 добавление портов (интерфейсов) в созданный bridge [Раздел Bridge -> Вкладка Ports -> '+']
+2.3 выбираем какой interface (кроме 1го) в какой bridge мы хотим прокинуть и OK pic4 pic5
+2.4 задаем IP адрес микротику [вкладка IP -> Addresses -> '+' -> Addresses : 192.168.88.1/24 (по-умолчанию) ;
+interface : bridge1]
+
+3. Pool 
+3.1 [Вкладка IP -> pool -> Addresses : 192.168.88.2-192.168.88.254] указываем диапозон IP адресов для хостов
+
+4. DHCP
+4.1 [Вкладка IP -> DHCP Server -> 
+Network -> Address => 192.168.88.0 ;
+Gateway => 192.168.88.1 ; DNS => 8.8.8.8]
+4.2 [Вкладка IP -> DHCP Server -> DHCP -> Generic -> 
+Interface : bridge1 ; 
+Lease Time : 1d 00:00:00]
+
+5. DHCP Client (получение IP через DHCP от провайдера на самом микротике)
+5.1 [IP -> DHCP Client -> "+" => 
+interface => ether1 - выбираем интерфейс для wlan -> 
+Use Peer DNS : nocheck - не получать DNS от провайдера ; 
+Use Peer Ntp : nocheck - не получать сервер времени от провайдера]
+
+6. DNS
+6.1 [IP -> DNS -> Servers => 8.8.8.8] - указываем DNS сервер на самом mikrotik
+
+7. Firewall (NAT)
+7.1 [IP -> Firewall -> NAT -> "+" -> General -> Chain : srcnat ; Src. Addresses : 192.168.88.0/24 ; Out. Interface : ether1]
+7.2 [IP -> Firewall -> NAT -> "+" -> Action -> masquarade]
+
+8. Беспроводная сеть
+8.1 [wireless -> WiFi interfaces -> Security Profiles -> default (открываем из списка) => mode : dynamic keys ; WPA2 SK : check ; WPA2 Pre Shared Key : наш пароль] - устанавливаем пароль
+8.2 [wireless -> WiFi interfaces -> Security Profiles -> wlan1 (<-> - означает двухдиапозонный 2.4 и 5 Ghz) -> Wireless =>
+Mode : ap bridge ;
+Band : 2GHz-B/G/N ;
+Channel Width : 20/40/MHz XX ;
+Frequency : 2412 ;
+SSID : wifi_name ;
+Security Profile : default ;
+WPS Mode : disabled ;
+Frequency Mode : regulatory-domain ;
+Country : russia4 ;
+Instalation : indoor ; -> Apply -> enable] - pic6
+8.3 [wireless -> Registration]
