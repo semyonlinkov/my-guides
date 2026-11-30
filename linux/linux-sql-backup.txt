@@ -1,0 +1,2 @@
+//MySQL
+mysqldump -u root -p --add-drop-table --add-locks --create-options --disable-keys --extended-insert --single-transaction --quick --set-charset --events --routines --triggers testbd > dump.sql                  - 

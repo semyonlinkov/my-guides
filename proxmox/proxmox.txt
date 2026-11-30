@@ -1,0 +1,29 @@
+var/lib/vz/template/iso                                - здесь (ну или в /mnt) хранятся образы скачанных ос
+
+
+//! Cloud-init templates
+qm create 8001 
+	--name "test-vm" 
+	--memory 4096 
+	--cores 2 
+	--net0 virtio,bridge=vmbr0                         - скрипт создания оболочки вирт машины
+	
+qm importdisk 8001
+	/var/lib/vz/template/iso/ubuntu-24.04.img
+	local-lvm                                          - импортируем в оболочку вирт машины скачанный image
+	
+qm set 8001 
+	--scsihw virtio-scsi-single 
+	--scsi0 local-lvm:vm-8001-disk-0,discard=0         - Добавляем виртуальный диск из прошлого шага в виртуальную машину
+	
+qm set 8001 --ide2 local-lvm:cloudinit                 - Добавление устройства cloudinit диск
+
+qm set 8001 --boot c --bootdisk scsi0                  - указываем загрузочный диск
+
+qm set 8001 --agent enable=1                           - включаем агент на вирт машине
+
+qm resize 8001 scsi0 +10G                              - увеличиваем жеский диск на 10G
+
+qm set 8001 --cluster testname                         - изменяем имя учетки которое будет указано в cloudinit image
+
+qm set 8001 --ipconfig0 ip=dhcp                        - указываем изначальную ip конфигурацию
