@@ -667,3 +667,34 @@ systemctl status [name]               - выводит статус сервис
 
 
 //! Логирование
+sudo journalctl -eu nginx               - просмотр последних логов nginx
+sudo journalctl -fu ssh                 - просмотр логов ssh в реальном времени
+
+//! Планировщик задач
+at 23:00
+at> sudo systemctl stop postgresql      - 
+at> reboot
+enter -> ctrl+d                         - останавливет ввод команд
+
+atq                                     - показывает список задач
+at -l                                   - тоже показывает список задач
+at -c 3                                 - показывает детали 3ей задачи
+
+echo "touch file" | at now
+echo "touch file" | at now + 1 minute
+echo "touch file" | at midnight
+echo "touch file" | at 01:00 03212026
+
+atrm 3                                  - удаляет 3ю задачу
+at -r 4                                 - удаляет 4ю задачу
+
+echo "touch file" | batch               - выполнит скрипт когда сервер не будет загружен la < 0.8
+
+nano etc/crontab                        - список задач для всех пользователей
+crontab -e                              - открывает текстовый редактор для создания или изменения расписания задач текущего пользователя
+crontab -l                              - посмотреть текущий список задач без редактирования
+
+//! Создание бекап скрипта
+du -h file                              - показывает размер файла или директории в человекочитаемом формате -h
+du -hs home/                            -
+
